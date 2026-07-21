@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Meds">
+<meta name="theme-color" content="#F5F2FA">
+<title>Meds</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%238E77B5'/%3E%3Cpath d='M30 52 L44 66 L72 36' stroke='white' stroke-width='9' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%238E77B5'/%3E%3Cpath d='M30 52 L44 66 L72 36' stroke='white' stroke-width='9' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,550;0,9..144,650;1,9..144,450&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F5F2FA;
+    --bg-glow:#EAE3F5;
+    --card:#FFFFFF;
+    --ink:#3A3252;
+    --ink-soft:#8F87A6;
+    --plum:#8E77B5;
+    --plum-deep:#6F5A97;
+    --fill:#EFE9F8;
+    --line:#E4DEF0;
+    --gold:#D8A85B;
+    --rose:#DA7FA0;
+    --rose-deep:#B75E82;
+    --rose-fill:#FBEDF3;
+    --radius:28px;
+    --serif:"Fraunces",Georgia,serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:
+      radial-gradient(120% 55% at 50% -8%, var(--bg-glow) 0%, transparent 60%),
+      radial-gradient(95% 42% at 88% 108%, var(--rose-fill) 0%, transparent 62%),
+      var(--bg);
+    color:var(--ink);
+    padding:max(18px,env(safe-area-inset-top)) 20px max(30px,env(safe-area-inset-bottom));
+    max-width:440px;margin:0 auto;
+    -webkit-font-smoothing:antialiased;
+    user-select:none;-webkit-user-select:none;
+  }
+
+  header{display:flex;justify-content:flex-end;height:44px}
+  #settingsBtn{
+    width:44px;height:44px;border:none;border-radius:50%;
+    background:var(--card);color:var(--ink-soft);cursor:pointer;
+    box-shadow:0 1px 4px rgba(58,50,82,.09);
+    display:flex;align-items:center;justify-content:center;
+  }
+  #settingsBtn:active{transform:scale(.94)}
+
+  .clock-wrap{display:flex;flex-direction:column;align-items:center;margin:0 0 30px;text-align:center}
+  #greeting{
+    font-size:13px;font-weight:650;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--plum-deep);margin-bottom:2px;
+  }
+  #timeRow{display:flex;align-items:baseline;gap:7px;margin-top:2px}
+  #timeText{
+    font-family:var(--serif);font-size:72px;font-weight:480;line-height:1.05;
+    letter-spacing:-.02em;font-variant-numeric:tabular-nums;
+  }
+  #timeText .colon{animation:breathe 2.4s ease-in-out infinite}
+  @keyframes breathe{0%,100%{opacity:1}50%{opacity:.3}}
+  #ampm{font-family:var(--serif);font-size:22px;font-style:italic;color:var(--ink-soft)}
+  #dateHeading{font-size:16px;font-weight:550;color:var(--ink);margin-top:10px;letter-spacing:.01em}
+  #tzNote{font-size:12.5px;color:var(--ink-soft);margin-top:4px;letter-spacing:.04em}
+  #message{
+    font-family:var(--serif);font-style:italic;font-size:16.5px;line-height:1.45;
+    color:var(--plum-deep);margin-top:14px;max-width:310px;
+  }
+  #doneNote{
+    text-align:center;font-family:var(--serif);font-style:italic;font-size:15.5px;
+    color:var(--plum-deep);margin:4px 0 2px;min-height:22px;
+    opacity:0;transition:opacity .5s ease;
+  }
+  #doneNote.show{opacity:1}
+
+  .med{
+    width:100%;background:var(--card);
+    border:2px solid transparent;border-radius:var(--radius);
+    padding:20px;margin-bottom:14px;
+    display:flex;align-items:center;gap:16px;
+    cursor:pointer;text-align:left;font:inherit;color:inherit;
+    box-shadow:0 2px 8px rgba(58,50,82,.07);
+    transition:background .35s ease,border-color .35s ease,transform .12s ease;
+  }
+  .med:active{transform:scale(.98)}
+  .med.taken{background:var(--fill);border-color:var(--plum)}
+  .med[data-med="b"].taken{background:var(--rose-fill);border-color:var(--rose)}
+  .med .ring{
+    flex:0 0 54px;height:54px;border-radius:50%;
+    border:2.5px solid var(--line);
+    display:flex;align-items:center;justify-content:center;
+    transition:background .35s ease,border-color .35s ease;
+  }
+  .med.taken .ring{background:var(--plum);border-color:var(--plum)}
+  .med[data-med="b"].taken .ring{background:var(--rose);border-color:var(--rose)}
+  .med .ring svg{width:25px;height:25px;stroke:#fff;stroke-width:3;fill:none;
+    stroke-linecap:round;stroke-linejoin:round;
+    stroke-dasharray:26;stroke-dashoffset:26;transition:stroke-dashoffset .32s ease .08s}
+  .med.taken .ring svg{stroke-dashoffset:0}
+  .med .name{
+    font-family:var(--serif);font-size:21px;font-weight:550;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;
+  }
+  .med .status{font-size:14px;color:var(--ink-soft);margin-top:3px;display:block}
+  .med.taken .status{color:var(--plum-deep);font-weight:550}
+  .med[data-med="b"].taken .status{color:var(--rose-deep)}
+  .med .info{flex:1;min-width:0}
+
+  section.history{margin-top:32px}
+  .history h2{
+    font-size:12.5px;font-weight:650;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--ink-soft);margin:0 2px 12px;
+  }
+  .hist-card{
+    background:var(--card);border-radius:var(--radius);
+    padding:18px 20px;margin-bottom:12px;
+    box-shadow:0 2px 8px rgba(58,50,82,.07);
+  }
+  .hist-card .hname{
+    font-family:var(--serif);font-size:16px;font-weight:550;margin-bottom:13px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    display:flex;align-items:center;gap:8px;
+  }
+  .hname::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--plum);flex:0 0 auto}
+  .hist-card[data-med="b"] .hname::before{background:var(--rose)}
+  .week{display:flex;justify-content:space-between}
+  .day{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1}
+  .day .dl{font-size:11px;font-weight:600;color:var(--ink-soft)}
+  .day .dot{
+    width:31px;height:31px;border-radius:50%;
+    background:var(--bg);
+    display:flex;align-items:center;justify-content:center;
+    font-size:14px;color:#fff;
+    transition:background .3s ease;
+  }
+  .day .dot.on{background:var(--plum)}
+  .hist-card[data-med="b"] .day .dot.on{background:var(--rose)}
+  .day.today .dl{color:var(--plum-deep)}
+  .day.today .dot{outline:2px solid var(--plum);outline-offset:2px}
+  .hist-card[data-med="b"] .day.today .dot{outline-color:var(--rose)}
+
+  #overlay{
+    position:fixed;inset:0;background:rgba(58,50,82,.38);
+    display:none;align-items:flex-end;justify-content:center;z-index:10;
+  }
+  #overlay.open{display:flex}
+  .sheet{
+    background:var(--card);width:100%;max-width:440px;
+    border-radius:30px 30px 0 0;
+    padding:26px 22px max(30px,env(safe-area-inset-bottom));
+  }
+  .sheet h2{font-family:var(--serif);font-size:22px;font-weight:600;margin-bottom:16px}
+  .sheet label{display:block;font-size:13px;font-weight:600;color:var(--ink-soft);margin:14px 2px 6px}
+  .sheet input{
+    width:100%;padding:15px 16px;font-size:17px;font-family:inherit;color:var(--ink);
+    border:1.5px solid var(--line);border-radius:16px;background:var(--bg);
+  }
+  .sheet input:focus{outline:none;border-color:var(--plum)}
+  .sheet .row{display:flex;gap:10px;margin-top:24px}
+  .sheet button{
+    flex:1;padding:16px;font-size:16px;font-weight:650;font-family:inherit;
+    border:none;border-radius:18px;cursor:pointer;
+  }
+  #cancelBtn{background:var(--bg);color:var(--ink)}
+  #saveBtn{background:var(--plum);color:#fff}
+  .sheet button:active{transform:scale(.97)}
+
+  #toast{
+    position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));
+    transform:translateX(-50%) translateY(80px);
+    background:var(--ink);color:#fff;font-size:14px;font-weight:550;
+    padding:11px 20px;border-radius:999px;opacity:0;
+    transition:transform .3s ease,opacity .3s ease;pointer-events:none;z-index:20;
+  }
+  #toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important;animation:none!important}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <button id="settingsBtn" aria-label="Rename medications" title="Rename medications">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+  </button>
+</header>
+
+<div class="clock-wrap">
+  <div id="greeting">&nbsp;</div>
+  <div id="timeRow"><span id="timeText"></span><span id="ampm"></span></div>
+  <h1 id="dateHeading">&nbsp;</h1>
+  <div id="tzNote"></div>
+  <div id="message"></div>
+</div>
+
+<main id="meds"></main>
+<div id="doneNote">All done for today ✨</div>
+
+<section class="history">
+  <h2>Last 7 days</h2>
+  <div id="historyList"></div>
+</section>
+
+<div id="overlay">
+  <div class="sheet" role="dialog" aria-label="Rename medications">
+    <h2>Rename medications</h2>
+    <label for="inA">Medication 1</label>
+    <input id="inA" maxlength="30" autocomplete="off">
+    <label for="inB">Medication 2</label>
+    <input id="inB" maxlength="30" autocomplete="off">
+    <div class="row">
+      <button id="cancelBtn">Cancel</button>
+      <button id="saveBtn">Save</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const KEY='medtracker:v1';
+const DEFAULTS={names:{a:'Pill',b:'Fluoxetine'},log:{}};
+let data=structuredClone(DEFAULTS);
+let currentDay='';
+
+/* Storage adapter: real localStorage when hosted (private, on device, offline),
+   Claude artifact storage when previewed inside Claude, memory as last resort. */
+const store=(function(){
+  try{
+    localStorage.setItem('__t','1');localStorage.removeItem('__t');
+    return{
+      get:async k=>localStorage.getItem(k),
+      set:async(k,v)=>localStorage.setItem(k,v)
+    };
+  }catch(e){}
+  if(typeof window!=='undefined'&&window.storage){
+    return{
+      get:async k=>{try{const r=await window.storage.get(k);return r?r.value:null}catch(e){return null}},
+      set:async(k,v)=>{try{await window.storage.set(k,v)}catch(e){}}
+    };
+  }
+  const m={};
+  return{get:async k=>m[k]??null,set:async(k,v)=>{m[k]=v}};
+})();
+
+/* All dates come from the device clock, so the app follows whatever
+   timezone the phone is in automatically. */
+function dayKey(d){
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function timeNow(){
+  return new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+}
+
+async function load(){
+  try{
+    const raw=await store.get(KEY);
+    if(raw){
+      const p=JSON.parse(raw);
+      data={names:{...DEFAULTS.names,...(p.names||{})},log:p.log||{}};
+    }
+  }catch(e){}
+  render();
+}
+
+async function save(){
+  const cutoff=new Date();cutoff.setDate(cutoff.getDate()-30);
+  const min=dayKey(cutoff);
+  for(const k of Object.keys(data.log)){if(k<min)delete data.log[k];}
+  await store.set(KEY,JSON.stringify(data));
+}
+
+async function toggle(id){
+  currentDay=dayKey(new Date());
+  if(!data.log[currentDay])data.log[currentDay]={a:null,b:null};
+  const t=data.log[currentDay];
+  t[id]=t[id]?null:timeNow();
+  render();
+  await save();
+}
+
+function render(){
+  const now=new Date();
+  currentDay=dayKey(now);
+  document.getElementById('dateHeading').textContent=
+    now.toLocaleDateString([], {weekday:'long',day:'numeric',month:'long'});
+  try{
+    const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';
+    document.getElementById('tzNote').textContent=tz.split('/').pop().replace(/_/g,' ');
+  }catch(e){}
+
+  const t=data.log[currentDay]||{a:null,b:null};
+  const medsEl=document.getElementById('meds');
+  medsEl.innerHTML='';
+  for(const id of ['a','b']){
+    const taken=!!t[id];
+    const btn=document.createElement('button');
+    btn.className='med'+(taken?' taken':'');
+    btn.dataset.med=id;
+    btn.setAttribute('aria-pressed',taken);
+    btn.innerHTML=
+      '<span class="ring"><svg viewBox="0 0 24 24"><polyline points="4 12.5 10 18.5 20 6.5"/></svg></span>'+
+      '<span class="info"><span class="name"></span>'+
+      '<span class="status">'+(taken?'Taken at '+t[id]:'Not yet today')+'</span></span>';
+    btn.querySelector('.name').textContent=data.names[id];
+    btn.addEventListener('click',()=>toggle(id));
+    medsEl.appendChild(btn);
+  }
+  document.getElementById('doneNote').classList.toggle('show',!!(t.a&&t.b));
+
+  const days=[];
+  for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d);}
+  const histEl=document.getElementById('historyList');
+  histEl.innerHTML='';
+  for(const id of ['a','b']){
+    const card=document.createElement('div');card.className='hist-card';
+    card.dataset.med=id;
+    const name=document.createElement('div');name.className='hname';
+    name.textContent=data.names[id];
+    const week=document.createElement('div');week.className='week';
+    for(const d of days){
+      const k=dayKey(d);
+      const on=data.log[k]&&data.log[k][id];
+      const day=document.createElement('div');
+      day.className='day'+(k===currentDay?' today':'');
+      day.innerHTML='<span class="dl">'+d.toLocaleDateString([], {weekday:'narrow'})+'</span>'+
+        '<span class="dot'+(on?' on':'')+'">'+(on?'✓':'')+'</span>';
+      week.appendChild(day);
+    }
+    card.appendChild(name);card.appendChild(week);
+    histEl.appendChild(card);
+  }
+}
+
+/* Digital clock, rotating nickname greeting and random message for Bianca */
+const NICKNAMES=['Bianca','loml','Wife','Girlfriend','Honey','Babe','Favourite Person','Sexy Girl','Princess','Queen Bee'];
+const HEARTS=['💜','💕','💖','🩷','❤️','😘','✨'];
+
+const MESSAGES=[
+  "Of all the lives I could have lived, I'm glad it's the one where I found you.",
+  "You feel like the answer to a question I'd been asking my whole life.",
+  "Some people search their whole lives for what I get to wake up to.",
+  "You are my favourite place. No map needed.",
+  "I hope you see yourself, even once, the way I see you. It would take your breath away.",
+  "Every version of my future has you in it. I've checked them all.",
+  "If I could keep one feeling forever, it would be the way it feels when you smile at me.",
+  "There are eight billion people on this planet, and my eyes only ever find you.",
+  "I made you this so a small piece of me can say good morning even when I can't.",
+  "Whatever today asks of you, you have more than enough. You always have.",
+  "You're stronger than the hard days let you feel. I've watched you prove it.",
+  "Be gentle with yourself today. You're doing better than you think.",
+  "You light up rooms you don't even realise you've walked into.",
+  "Today is lucky to have you in it.",
+  "You are, without competition, the most beautiful woman I have ever seen.",
+  "I still get butterflies when you look at me. Actual butterflies! You do that.",
+  "The first thing I want every morning is you. Coffee is a distant second.",
+  "You're the most beautiful woman in every room you enter, and I love watching people realise it.",
+  "I miss your lips. That's the message. That's the whole message.",
+  "Come here soon... I want to hold you and not let go for an unreasonable amount of time.",
+  "You're sexy without trying, which is honestly the most dangerous kind.",
+  "You have a way of looking at me that undoes me completely. Use it wisely. Or don't.",
+  "You have the kind of curves that make me lose whole trains of thought.",
+  "Your lips are a personal problem of mine. Ongoing... happily unresolved.",
+  "That smile starts it... and the rest of you finishes the job.",
+  "Every time I see you I get about three seconds of just staring before my brain catches up.",
+  "You're beautiful everywhere. I've checked... thoroughly.",
+  "Falling for you was the easiest thing I've ever done... and I once fell down actual stairs.",
+  "I love you more than I can put into an app. And I literally put it into an app.",
+  "You're my favourite person. The rankings are not close. Don't tell anyone else.",
+  "My plans for the future: you. Details to follow.",
+  "You could talk to me about absolutely nothing and it would still be the best part of my day.",
+  "Every love song makes sense now. It's inconvenient, and entirely your fault!",
+  "It's honestly inconvenient how much you turn me on just by existing... consider this your daily reminder that you're that sexy.",
+  "I was fine before I met you. Anyway... that was a lie.",
+  "My mates are sick of hearing about you. I've decided that's their problem.",
+  "Loving you is easy. Choosing where to eat with you is the hard part.",
+  "You make me laugh even when I'm determined to be grumpy. It's very annoying. Never stop.",
+  "I'd share my chips with you. If you knew me, you'd know that's basically a proposal.",
+  "You could win an argument with me that I hadn't even started. I respect it. I fear it."
+];
+
+function slotFor(h){
+  if(h>=5&&h<11)return'morning';
+  if(h>=11&&h<17)return'midday';
+  if(h>=17&&h<21)return'evening';
+  return'night';
+}
+function prefixFor(slot){
+  return slot==='morning'?'Good morning':
+         slot==='midday'?'Hey there':
+         slot==='evening'?'Good evening':'Goodnight';
+}
+function randPick(list,avoidKey){
+  /* Uniform random, but never the same one twice in a row (remembered across opens). */
+  let last=-1;
+  try{last=parseInt(localStorage.getItem(avoidKey)??'-1',10);}catch(e){}
+  let i=Math.floor(Math.random()*list.length);
+  if(list.length>1&&i===last)i=(i+1+Math.floor(Math.random()*(list.length-1)))%list.length;
+  try{localStorage.setItem(avoidKey,String(i));}catch(e){}
+  return list[i];
+}
+function setGreeting(slot){
+  const name=randPick(NICKNAMES,'medtracker:lastname');
+  const heart=Math.random()<0.67?' '+HEARTS[Math.floor(Math.random()*HEARTS.length)]:'';
+  document.getElementById('greeting').textContent=prefixFor(slot)+', '+name+heart;
+  document.getElementById('message').textContent=randPick(MESSAGES,'medtracker:lastmsg');
+}
+
+let lastMin=-1,lastSlot='';
+function tickClock(){
+  const n=new Date();
+  const slot=slotFor(n.getHours());
+  if(slot!==lastSlot){lastSlot=slot;setGreeting(slot);}
+  if(n.getMinutes()===lastMin&&document.getElementById('timeText').textContent)return;
+  lastMin=n.getMinutes();
+  const h=n.getHours(), ampm=h>=12?'pm':'am', h12=h%12||12;
+  document.getElementById('timeText').innerHTML=
+    h12+'<span class="colon">:</span>'+String(n.getMinutes()).padStart(2,'0');
+  document.getElementById('ampm').textContent=ampm;
+}
+tickClock();
+setInterval(tickClock,1000);
+
+/* Roll the date over at midnight or when returning to the app */
+setInterval(()=>{if(dayKey(new Date())!==currentDay)render();},30000);
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden){
+    tickClock();
+    setGreeting(slotFor(new Date().getHours()));
+    if(dayKey(new Date())!==currentDay)render();
+  }
+});
+
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.classList.add('show');
+  clearTimeout(el._t);
+  el._t=setTimeout(()=>el.classList.remove('show'),2200);
+}
+
+const overlay=document.getElementById('overlay');
+document.getElementById('settingsBtn').addEventListener('click',()=>{
+  document.getElementById('inA').value=data.names.a;
+  document.getElementById('inB').value=data.names.b;
+  overlay.classList.add('open');
+});
+document.getElementById('cancelBtn').addEventListener('click',()=>overlay.classList.remove('open'));
+overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.classList.remove('open')});
+document.getElementById('saveBtn').addEventListener('click',async()=>{
+  const a=document.getElementById('inA').value.trim();
+  const b=document.getElementById('inB').value.trim();
+  if(a)data.names.a=a;
+  if(b)data.names.b=b;
+  overlay.classList.remove('open');
+  render();
+  await save();
+  toast('Names saved');
+});
+
+load();
+</script>
+</body>
+</html>
