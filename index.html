@@ -133,14 +133,15 @@
   .hname::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--plum);flex:0 0 auto}
   .hist-card[data-med="b"] .hname::before{background:var(--rose)}
   .week{display:flex;justify-content:space-between}
-  .day{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1}
+  .day{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;cursor:pointer}
+  .day:active .dot{transform:scale(.88)}
   .day .dl{font-size:11px;font-weight:600;color:var(--ink-soft)}
   .day .dot{
     width:31px;height:31px;border-radius:50%;
     background:var(--bg);
     display:flex;align-items:center;justify-content:center;
     font-size:14px;color:#fff;
-    transition:background .3s ease;
+    transition:background .3s ease,transform .12s ease;
   }
   .day .dot.on{background:var(--plum)}
   .hist-card[data-med="b"] .day .dot.on{background:var(--rose)}
@@ -331,11 +332,16 @@ function render(){
     const week=document.createElement('div');week.className='week';
     for(const d of days){
       const k=dayKey(d);
-      const on=data.log[k]&&data.log[k][id];
+      const at=data.log[k]?data.log[k][id]:null;
       const day=document.createElement('div');
       day.className='day'+(k===currentDay?' today':'');
       day.innerHTML='<span class="dl">'+d.toLocaleDateString([], {weekday:'narrow'})+'</span>'+
-        '<span class="dot'+(on?' on':'')+'">'+(on?'✓':'')+'</span>';
+        '<span class="dot'+(at?' on':'')+'">'+(at?'✓':'')+'</span>';
+      const label=k===currentDay?'Today':d.toLocaleDateString([], {weekday:'short',day:'numeric',month:'short'});
+      day.addEventListener('click',()=>{
+        if(at)toast(data.names[id]+' · '+label+' · taken at '+at);
+        else toast(data.names[id]+' · '+label+(k===currentDay?' · not yet today':' · not taken'));
+      });
       week.appendChild(day);
     }
     card.appendChild(name);card.appendChild(week);
@@ -362,7 +368,7 @@ const MESSAGES=[
   "Today is your day! Go smash it!",
   "I'd be jealous of you if I was a girl... lucky I'm not!",
   "I can't wait until I get to call you my wife.",
-  "I hope you've has a great day so far!",
+  "I hope you've had a great day so far!",
   "Take them damn meds!!!",
   "I'm impressed you have put up with me for this long!",
   "Have a great day my brown-eyed (beautiful) girl!",
